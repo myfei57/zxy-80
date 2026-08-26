@@ -4,6 +4,9 @@ func (svc *Service) Close(id string) error {
 	if !svc.CanClose(id) {
 		return svc.deny(id, ErrCloseInterlock)
 	}
+	if !svc.syncDurable(id) {
+		return svc.deny(id, ErrSyncNotDurable)
+	}
 	if err := svc.ParallelRelease(id); err != nil {
 		return err
 	}

@@ -12,6 +12,7 @@ func (svc *Service) Summary(id string) map[string]string {
 		"closed":            boolText(svc.Closed(id)),
 		"can_close":         boolText(svc.CanClose(id)),
 		"parallel_blocked":  boolText(svc.ParallelBlocked(id)),
+		"sync_durable":      boolText(svc.syncDurable(id)),
 		"open_seq":          strconv.Itoa(svc.OpenSeq(id)),
 	}
 }

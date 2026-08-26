@@ -37,3 +37,10 @@ func (svc *Service) CanClose(id string) bool {
 	_, interlock := svc.store.Get(interlockKey(id))
 	return !interlock
 }
+
+// syncDurable reports whether the synchronizer's state for the unit has been
+// persisted. Closing before the phase baseline is durable risks an out-of-
+// phase close after a restart, so Close enforces this as a hard gate.
+func (svc *Service) syncDurable(id string) bool {
+	return svc.sync.Durable(id)
+}

@@ -22,7 +22,8 @@ async function refresh() {
   for (const id of ["A", "B"]) {
     const u = data[id] || {};
     const s = u.sync || {};
-    html += "<p>" + id + " 相位=" + s.phase + " 落盘=" + s.durable + " 频率确认=" + s.freq_confirmed + " 母线就绪=" + s.bus_ready + "</p>";
+    const b = u.breaker || {};
+    html += "<p>" + id + " 相位=" + s.phase + " 落盘=" + s.durable + " 频率确认=" + s.freq_confirmed + " 母线就绪=" + s.bus_ready + " 允许合闸=" + (b.sync_durable || "false") + "</p>";
   }
   box.innerHTML = html;
 }
