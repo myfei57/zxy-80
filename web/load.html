@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>负荷控制</title>
+</head>
+<body>
+<h1>负荷控制</h1>
+<nav>
+<a href="gens.html">机组总览</a>
+<a href="sync.html">同期控制</a>
+<a href="load.html">负荷控制</a>
+<a href="alarms.html">告警记录</a>
+</nav>
+<div id="load"></div>
+<script>
+async function refresh() {
+  const res = await fetch("/api/summary");
+  const data = await res.json();
+  const box = document.getElementById("load");
+  let html = "";
+  for (const id of ["A", "B"]) {
+    const u = data[id] || {};
+    const l = u.load || {};
+    const g = u.gov || {};
+    html += "<p>" + id + " 负荷=" + l.kw + " 分担=" + g.share + " 逆功率=" + l.tripped + "</p>";
+  }
+  box.innerHTML = html;
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
