@@ -18,7 +18,11 @@ func (svc *Service) ClearAlarm(id string) error {
 	if err := svc.store.Delete(alarmKey(id)); err != nil {
 		return err
 	}
-	if _, err := svc.audit.Record("lube:alarm-clear", id, "pressure alarm cleared"); err != nil {
+	if err := svc.store.Delete(latchKey(id)); err != nil {
+		return err
+	}
+	svc.state.Set("lube", "alarm:"+id, "false")
+	if _, err := svc.audit.Record("lube:alarm-clear", id, "pressure alarm cleared and latch released"); err != nil {
 		return err
 	}
 	return nil
