@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>同期控制</title>
+</head>
+<body>
+<h1>同期控制</h1>
+<nav>
+<a href="gens.html">机组总览</a>
+<a href="sync.html">同期控制</a>
+<a href="load.html">负荷控制</a>
+<a href="alarms.html">告警记录</a>
+</nav>
+<div id="sync"></div>
+<script>
+async function refresh() {
+  const res = await fetch("/api/summary");
+  const data = await res.json();
+  const box = document.getElementById("sync");
+  let html = "";
+  for (const id of ["A", "B"]) {
+    const u = data[id] || {};
+    const s = u.sync || {};
+    html += "<p>" + id + " 相位=" + s.phase + " 落盘=" + s.durable + " 频率确认=" + s.freq_confirmed + " 母线就绪=" + s.bus_ready + "</p>";
+  }
+  box.innerHTML = html;
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

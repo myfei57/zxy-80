@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>告警记录</title>
+</head>
+<body>
+<h1>告警记录</h1>
+<nav>
+<a href="gens.html">机组总览</a>
+<a href="sync.html">同期控制</a>
+<a href="load.html">负荷控制</a>
+<a href="alarms.html">告警记录</a>
+</nav>
+<div id="alarms"></div>
+<script>
+async function refresh() {
+  const res = await fetch("/api/audit");
+  const entries = await res.json();
+  const box = document.getElementById("alarms");
+  let html = "";
+  for (const entry of entries.slice(-20).reverse()) {
+    html += "<p>" + entry.kind + " " + entry.subject + " " + entry.detail + "</p>";
+  }
+  box.innerHTML = html;
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
