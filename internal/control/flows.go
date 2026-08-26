@@ -19,8 +19,13 @@ func (r *Runner) Parallel(id string) error {
 	if err := r.sync.Persist(id); err != nil {
 		return err
 	}
+	// 同期联锁：先确认频率差并落盘，再放行合闸与调速。
+	// 调速器要求频率差确认，未确认前禁止调速，否则并车失败、断路器反复合分。
 	if err := r.sync.CheckFreq(id); err != nil {
 		return err
+	}
+	if !r.sync.FreqConfirmed(id) {
+		return fmt.Errorf("unit %s frequency difference not confirmed", id)
 	}
 	r.sync.BusReady(id, true)
 	if err := r.breaker.Close(id); err != nil {
@@ -103,6 +108,7 @@ func (r *Runner) Reset(id string) error {
 		"gov:denied:" + id,
 		"avr:denied:" + id,
 		"sync:durable:" + id,
+		"sync:freq-confirmed:" + id,
 		"breaker:closed:" + id,
 		"lube:latch:" + id,
 		"lube:alarm:" + id,
